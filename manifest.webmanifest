@@ -1,0 +1,13 @@
+{
+  "name": "ConcentraLab",
+  "short_name": "ConcentraLab",
+  "description": "ConcentraLab — testes educativos de atenção, memória e reação.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": []
+}

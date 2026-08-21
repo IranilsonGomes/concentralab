@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>ConcentraLab v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:#f5f7fb;font:16px Arial,sans-serif}
+.app{max-width:720px;margin:auto;padding:16px}.screen{display:none}.active{display:block}
+.card{background:#102139;border:1px solid #ffffff16;border-radius:18px;padding:18px;margin:12px 0}
+.logo{text-align:center;padding:35px 5px}.logo div{font-size:60px}.logo h1{letter-spacing:2px;margin:8px 0;font-size:34px}.muted{color:#a7b8cd;line-height:1.5}
+h2{margin:8px 0 14px}.btn{width:100%;padding:15px;border:0;border-radius:13px;background:#397ff0;color:#fff;font-weight:bold;margin:7px 0;font-size:15px}
+.secondary{background:#1b304b}.danger{background:#8d2940}.green{background:#087d5b}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #ffffff20;background:#081626;color:#fff;margin:5px 0 12px}
+label{font-size:13px;color:#a7b8cd}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.back,.badge{border:0;border-radius:10px;padding:9px 12px;background:#172b45;color:#fff}.badge{font-size:12px}
+.choice button{width:100%;text-align:left;padding:15px;margin:6px 0;background:#142942;border:1px solid #ffffff15;color:#fff;border-radius:13px}
+.notice{background:#ffffff08;border-left:4px solid #397ff0;padding:12px;border-radius:8px;color:#b9c8da}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center;background:#091728;padding:15px;border-radius:12px}.stat strong{display:block;font-size:22px;margin-top:6px}
+.progress{height:7px;background:#ffffff15;border-radius:10px;margin:10px 0;overflow:hidden}.progress span{display:block;height:100%;width:0;background:#397ff0}
+.symbols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}.symbol{aspect-ratio:1;font-size:32px;border:0;border-radius:14px;background:#172e4a;color:#fff}
+.testbox{min-height:380px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.reaction{width:100%;height:360px;border-radius:18px;background:#122a45;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:25px}.go{background:#a8243d}
+.sequence{font-size:34px;letter-spacing:6px;min-height:55px}.meminputs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.meminputs input{text-align:center;font-size:20px}
+.hidden{display:none!important}.bar{height:13px;background:#ffffff12;border-radius:10px;overflow:hidden;margin:5px 0 13px}.bar span{display:block;height:100%;background:#397ff0}
+.tablewrap{overflow:auto}.table{width:100%;min-width:600px;border-collapse:collapse;font-size:12px}.table th,.table td{padding:8px;border-bottom:1px solid #ffffff12;text-align:left}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:#162b45;color:#fff}.tabs .on{background:#397ff0}
+.small{font-size:12px}.footer{text-align:center;color:#62758e;font-size:11px;padding:20px}
+</style>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ConcentraLab">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="app">
+
+<section id="home" class="screen active">
+<div class="logo"><div>🧠</div><h1>CONCENTRALAB</h1><p class="muted">Seu celular pode influenciar sua concentração?</p></div>
+<div class="card"><p class="muted">Teste seu foco, compare seus resultados e descubra mais sobre seus hábitos de atenção.</p>
+<button id="startBtn" class="btn" type="button">COMEÇAR</button>
+<button id="researchBtn" class="btn secondary" type="button">🔬 MODO PESQUISADOR</button></div>
+<div class="notice">Aplicativo educativo e experimental. Não diagnostica TDAH, problemas neurológicos ou qualquer condição de saúde.</div>
+<div class="footer">ConcentraLab v2</div>
+</section>
+
+<section id="participant" class="screen">
+<div class="top"><button class="back" onclick="show('home')">← Voltar</button><span class="badge">Participante</span></div>
+<div class="card"><h2>Identificação</h2><p class="muted">Não informe nome completo.</p>
+<label>Código do participante</label><input id="code" placeholder="Ex.: CL-027">
+<label>Faixa etária</label><select id="age"><option value="">Selecione</option><option>Até 11 anos</option><option>12–14 anos</option><option>15–17 anos</option><option>18–20 anos</option><option>21–30 anos</option><option>31–40 anos</option><option>41 anos ou mais</option></select>
+<label>Turma (opcional)</label><input id="class" placeholder="Ex.: 8º A">
+<button class="btn" onclick="saveParticipant()">CONTINUAR</button></div>
+</section>
+
+<section id="tests" class="screen">
+<div class="top"><button class="back" onclick="show('home')">← Início</button><span id="participantBadge" class="badge"></span></div>
+<h2>Escolha o experimento</h2>
+<div class="card choice">
+<button onclick="selectTest('attention')">🎯 <b>TESTE DE ATENÇÃO</b><br><span class="small">Encontre o símbolo solicitado.</span></button>
+<button onclick="selectTest('memory')">🧠 <b>TESTE DE MEMÓRIA</b><br><span class="small">Observe e reproduza uma sequência.</span></button>
+<button onclick="selectTest('reaction')">⚡ <b>TESTE DE REAÇÃO</b><br><span class="small">Toque quando o estímulo aparecer.</span></button>
+</div></section>
+
+<section id="condition" class="screen">
+<div class="top"><button class="back" onclick="show('tests')">← Voltar</button></div>
+<h2>Condição do experimento</h2><p class="muted">Escolha a condição definida para esta rodada.</p>
+<div class="card choice">
+<button onclick="setCondition('A')">🔵 <b>Condição A — Sem estímulos</b><br><span class="small">Teste normalmente, sem estímulos adicionais.</span></button>
+<button onclick="setCondition('B')">🟡 <b>Condição B — Celular presente</b><br><span class="small">Aparelho presente, sem notificações.</span></button>
+<button onclick="setCondition('C')">🔴 <b>Condição C — Com estímulos</b><br><span class="small">Sons, vibrações e alertas visuais controlados.</span></button>
+</div></section>
+
+<section id="instructions" class="screen">
+<div class="top"><button class="back" onclick="show('condition')">← Voltar</button><span id="conditionBadge" class="badge"></span></div>
+<div class="card"><div id="testIcon" style="font-size:50px;text-align:center"></div><h2 id="testTitle"></h2><p id="testInstruction" class="muted"></p>
+<div class="notice">Responda naturalmente. O aplicativo registra automaticamente acertos, erros e tempo de resposta.</div>
+<button class="btn" onclick="beginTest()">COMEÇAR TESTE</button></div>
+</section>
+
+<section id="attention" class="screen">
+<div class="top"><span id="aCond" class="badge"></span><span id="aCount" class="badge"></span></div><div class="progress"><span id="aProgress"></span></div>
+<div class="card testbox"><h3>Toque somente quando aparecer 🔵</h3><div id="aGrid" class="symbols"></div></div>
+</section>
+
+<section id="memory" class="screen">
+<div class="top"><span id="mCond" class="badge"></span><span id="mCount" class="badge"></span></div><div class="progress"><span id="mProgress"></span></div>
+<div class="card testbox"><h3 id="mTitle">Memorize a sequência</h3><div id="sequence" class="sequence"></div>
+<div id="memoryInputs" class="meminputs hidden"></div><button id="memorySubmit" class="btn hidden" onclick="submitMemory()">CONFIRMAR</button></div>
+</section>
+
+<section id="reaction" class="screen">
+<div class="top"><span id="rCond" class="badge"></span><span id="rCount" class="badge"></span></div><div class="progress"><span id="rProgress"></span></div>
+<div class="card testbox"><div id="reactionArea" class="reaction" onclick="reactionTap()"><div id="reactionText">Aguarde...</div><small>Não toque ainda.</small></div></div>
+</section>
+
+<section id="result" class="screen">
+<div class="top"><span class="badge">Resultado</span><span id="resultCondition" class="badge"></span></div>
+<div class="card"><h2 id="resultTitle">Seu resultado 🧠</h2><div class="stats">
+<div class="stat">Acertos<strong id="correct"></strong></div><div class="stat">Erros<strong id="errors"></strong></div>
+<div class="stat">Precisão<strong id="accuracy"></strong></div><div class="stat">Tempo médio<strong id="avgTime"></strong></div></div></div>
+<div class="card"><h3>📈 Comparação</h3><div id="comparison"></div></div>
+<div class="card"><h3>ÁREA PARA ENTENDER SEU RESULTADO</h3><p id="education" class="muted"></p></div>
+<button class="btn" onclick="show('tests')">FAZER OUTRO TESTE</button><button class="btn secondary" onclick="show('home')">ENCERRAR</button>
+</section>
+
+<section id="research" class="screen">
+<div class="top"><button class="back" onclick="show('home')">← Início</button><span class="badge">Pesquisador</span></div>
+<h2>Painel do pesquisador 🔬</h2>
+<div class="tabs"><button id="tabData" class="on" onclick="researchTab('data')">Dados</button><button id="tabPlan" onclick="researchTab('plan')">Planejamento</button><button id="tabConfig" onclick="researchTab('config')">Configuração</button></div>
+<div id="dataPanel" class="card"></div><div id="planPanel" class="card hidden"></div><div id="configPanel" class="card hidden"></div>
+</section>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const names={A:'🔵 Sem estímulos',B:'🟡 Celular presente',C:'🔴 Com estímulos'};
+const tests={attention:'Atenção',memory:'Memória',reaction:'Reação'};
+let P={},test='',condition='',state={};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
+function getResults(){return JSON.parse(localStorage.getItem('concentralab_results')||'[]')}
+function setResults(x){localStorage.setItem('concentralab_results',JSON.stringify(x))}
+function saveResult(x){let a=getResults();a.push({...x,participant:P.code,age:P.age,className:P.className,date:new Date().toISOString(),id:Date.now()});setResults(a)}
+function startParticipant(){$('code').value='CL-'+String(Math.floor(Math.random()*900)+100);show('participant')}
+function saveParticipant(){
+ if(!$('age').value){alert('Selecione a faixa etária.');return}
+ P={code:$('code').value.trim()||'CL-'+Date.now(),age:$('age').value,className:$('class').value.trim()};
+ localStorage.setItem('concentralab_participant',JSON.stringify(P));$('participantBadge').textContent=P.code;show('tests')
+}
+function selectTest(t){test=t;show('condition')}
+function setCondition(c){
+ condition=c;$('conditionBadge').textContent=names[c];
+ const d={attention:['🎯','Teste de Atenção','Toque somente quando aparecer 🔵. Serão 20 rodadas.'],memory:['🧠','Teste de Memória','Memorize e reproduza 5 sequências.'],reaction:['⚡','Teste de Reação','Aguarde o estímulo e toque rapidamente.']}[test];
+ $('testIcon').textContent=d[0];$('testTitle').textContent=d[1];$('testInstruction').textContent=d[2];show('instructions')
+}
+function beginTest(){if(test==='attention')attention();if(test==='memory')memory();if(test==='reaction')reaction()}
+function stimulus(){
+ if(condition==='C'&&navigator.vibrate)navigator.vibrate(100);
+}
+function finish(r){saveResult(r);renderResult(r);show('result')}
+
+/* ATENÇÃO */
+function attention(){
+ state={n:0,correct:0,errors:0,times:[],details:[]};$('aCond').textContent=names[condition];show('attention');attentionRound()
+}
+function attentionRound(){
+ if(state.n>=20){let avg=state.times.length?state.times.reduce((a,b)=>a+b,0)/state.times.length:0;return finish({test:'attention',condition,correct:state.correct,errors:state.errors,accuracy:Math.round(state.correct/20*100),time:avg,attempts:20,details:state.details})}
+ state.n++;$('aCount').textContent=state.n+' / 20';$('aProgress').style.width=state.n*5+'%';
+ let target=Math.random()<.5,button=document.createElement('button');button.className='symbol';button.textContent=target?'🔵':['⭐','🔺','🟢','🟣'][Math.floor(Math.random()*4)];
+ let start=performance.now(),answered=false;$('aGrid').innerHTML='';$('aGrid').appendChild(button);
+ button.onclick=()=>{if(answered)return;answered=true;let t=performance.now()-start;if(target){state.correct++;state.times.push(t)}else state.errors++;state.details.push({stimulus:target?'target':'distractor',response:'tap',time:t});setTimeout(attentionRound,120)}
+ setTimeout(()=>{if(answered)return;answered=true;if(target)state.errors++;state.details.push({stimulus:target?'target':'distractor',response:'none',time:1200});setTimeout(attentionRound,80)},1200);
+ if(condition==='C'&&Math.random()<.35)setTimeout(stimulus,300+Math.random()*500)
+}
+
+/* MEMÓRIA */
+function memory(){state={round:0,correct:0,total:0,times:[],details:[]};$('mCond').textContent=names[condition];show('memory');memoryRound()}
+function memoryRound(){
+ if(state.round>=5){return finish({test:'memory',condition,correct:state.correct,errors:state.total-state.correct,accuracy:Math.round(state.correct/state.total*100),time:state.times.reduce((a,b)=>a+b,0)/state.times.length,attempts:5,details:state.details})}
+ state.round++;$('mCount').textContent=state.round+' / 5';$('mProgress').style.width=state.round*20+'%';
+ let len=4+Math.floor((state.round-1)/2),seq=Array.from({length:len},()=>Math.floor(Math.random()*10));state.seq=seq;
+ $('sequence').textContent=seq.join('  ');$('memoryInputs').classList.add('hidden');$('memorySubmit').classList.add('hidden');
+ setTimeout(()=>{ $('sequence').textContent='Sua vez';let box=$('memoryInputs');box.innerHTML='';
+ seq.forEach((x,i)=>{let inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.min=0;inp.max=9;inp.id='mi'+i;box.appendChild(inp)});
+ box.classList.remove('hidden');$('memorySubmit').classList.remove('hidden');$('mi0').focus();state.start=performance.now()},2200)
+}
+function submitMemory(){
+ let vals=state.seq.map((x,i)=>Number($('mi'+i).value)),c=vals.filter((v,i)=>v===state.seq[i]).length,t=performance.now()-state.start;
+ state.correct+=c;state.total+=state.seq.length;state.times.push(t);state.details.push({sequence:state.seq.join(''),answer:vals.join(''),correct:c,time:t});
+ setTimeout(memoryRound,200)
+}
+
+/* REAÇÃO */
+function reaction(){state={n:0,times:[],errors:0,details:[]};$('rCond').textContent=names[condition];show('reaction');reactionRound()}
+function reactionRound(){
+ if(state.n>=8){let avg=state.times.length?state.times.reduce((a,b)=>a+b,0)/state.times.length:0;return finish({test:'reaction',condition,correct:state.times.length,errors:8-state.times.length,accuracy:Math.round(state.times.length/8*100),time:avg,attempts:8,details:state.details})}
+ state.n++;$('rCount').textContent=state.n+' / 8';$('rProgress').style.width=state.n*12.5+'%';
+ let area=$('reactionArea');area.className='reaction';$('reactionText').textContent='Aguarde...';state.ready=false;
+ state.timer=setTimeout(()=>{state.ready=true;state.start=performance.now();area.className='reaction go';$('reactionText').textContent='🔴 TOQUE!';stimulus()},1000+Math.random()*2500)
+}
+function reactionTap(){
+ if(!state.ready){clearTimeout(state.timer);state.errors++;state.details.push({result:'antecipado'});$('reactionText').textContent='Antecipado!';setTimeout(reactionRound,600);return}
+ let t=performance.now()-state.start;state.ready=false;state.times.push(t);state.details.push({result:'correto',time:t});$('reactionText').textContent=Math.round(t)+' ms';setTimeout(reactionRound,650)
+}
+
+/* RESULTADOS */
+function renderResult(r){
+ let total=r.test==='memory'?r.details.reduce((s,x)=>s+(x.sequence||'').length,0):r.attempts;
+ $('resultCondition').textContent=names[r.condition];$('resultTitle').textContent='Resultado — '+tests[r.test];
+ $('correct').textContent=r.correct+' / '+total;$('errors').textContent=r.errors;$('accuracy').textContent=r.accuracy+'%';
+ $('avgTime').textContent=r.test==='reaction'?Math.round(r.time)+' ms':(r.time/1000).toFixed(2)+' s';
+ let all=getResults().filter(x=>x.participant===P.code&&x.test===r.test);let latest={};all.forEach(x=>latest[x.condition]=x);latest[r.condition]=r;
+ $('comparison').innerHTML=['A','B','C'].map(c=>{let x=latest[c];if(!x)return '<p class="muted">'+names[c]+': sem resultado</p>';
+ let w=x.test==='reaction'?Math.max(5,Math.min(100,(700-x.time)/700*100)):x.accuracy;
+ return '<div class="small">'+names[c]+' — '+(x.test==='reaction'?Math.round(x.time)+' ms':x.accuracy+'%')+'</div><div class="bar"><span style="width:'+w+'%"></span></div>'}).join('');
+ $('education').textContent={
+ attention:'Este resultado representa o desempenho nesta tarefa específica de identificação de estímulos. Compare condições dentro do desenho da pesquisa.',
+ memory:'Este resultado representa o número de posições reproduzidas corretamente. Prática e familiaridade podem influenciar o desempenho.',
+ reaction:'Este resultado representa o tempo de resposta aos estímulos apresentados. É normal haver variação entre tentativas.'
+ }[r.test]+' O ConcentraLab é educativo e experimental e não realiza diagnóstico de saúde.'
+}
+
+/* PESQUISADOR */
+function researcher(){researchTab('data');show('research')}
+function researchTab(tab){
+ ['data','plan','config'].forEach(x=>{$(x+'Panel').classList.toggle('hidden',x!==tab);$('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',x===tab)});
+ if(tab==='data')renderData();if(tab==='plan')renderPlan();if(tab==='config')renderConfig()
+}
+function renderData(){
+ let a=getResults(),p=[...new Set(a.map(x=>x.participant))];
+ $('dataPanel').innerHTML='<h3>Dados coletados</h3><p class="muted">Registros: <b>'+a.length+'</b> · Participantes: <b>'+p.length+'</b></p>'+
+ '<button class="btn green" onclick="csv()">⬇ EXPORTAR CSV</button><button class="btn secondary" onclick="backup()">💾 BACKUP JSON</button><button class="btn danger" onclick="clearData()">APAGAR DADOS</button>'+
+ '<div class="tablewrap"><table class="table"><tr><th>Data</th><th>Participante</th><th>Teste</th><th>Cond.</th><th>Acertos</th><th>Erros</th><th>Precisão</th><th>Tempo</th></tr>'+
+ a.slice().reverse().map(x=>'<tr><td>'+new Date(x.date).toLocaleString('pt-BR')+'</td><td>'+x.participant+'</td><td>'+tests[x.test]+'</td><td>'+x.condition+'</td><td>'+x.correct+'</td><td>'+x.errors+'</td><td>'+x.accuracy+'%</td><td>'+Math.round(x.time||0)+'</td></tr>').join('')+'</table></div>'
+}
+function renderPlan(){
+ $('planPanel').innerHTML='<h3>Planejamento</h3><p class="muted">A ordem experimental pode ser definida aqui.</p><label>Ordem</label><select id="plan"><option>A,B,C</option><option>A,C,B</option><option>B,A,C</option><option>B,C,A</option><option>C,A,B</option><option>C,B,A</option></select><label>Repetições</label><input id="reps" type="number" min="1" max="10" value="1"><button class="btn" onclick="savePlan()">SALVAR</button>'
+}
+function savePlan(){localStorage.setItem('concentralab_plan',JSON.stringify({order:$('plan').value,repetitions:$('reps').value}));alert('Planejamento salvo.')}
+function renderConfig(){
+ $('configPanel').innerHTML='<h3>Configuração</h3><p class="muted">Os dados da versão 2 ficam armazenados localmente no navegador.</p><button class="btn green" onclick="backup()">💾 BAIXAR BACKUP JSON</button><input id="restore" type="file" accept=".json" onchange="restore(event)"><div class="notice">Faça backup antes de limpar os dados do navegador ou trocar de aparelho.</div>'
+}
+function download(text,name,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click()}
+function csv(){
+ let a=getResults(),h='data;participante;faixa_etaria;turma;teste;condicao;acertos;erros;precisao;tempo_ms\n';
+ a.forEach(x=>h+=[x.date,x.participant,x.age,x.className,tests[x.test],x.condition,x.correct,x.errors,x.accuracy,Math.round(x.time||0)].map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')+'\n');
+ download('\ufeff'+h,'concentralab_resultados.csv','text/csv')
+}
+function backup(){download(JSON.stringify({participant:P,results:getResults(),plan:localStorage.getItem('concentralab_plan')},null,2),'concentralab_backup.json','application/json')}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(x.results)setResults(x.results);if(x.participant)P=x.participant;alert('Backup restaurado.');renderData()}catch(err){alert('Arquivo inválido.')}};r.readAsText(f)}
+function clearData(){if(confirm('Apagar todos os resultados deste aparelho?')){localStorage.removeItem('concentralab_results');renderData()}}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const startBtn = document.getElementById('startBtn');
+  const researchBtn = document.getElementById('researchBtn');
+
+  if (startBtn) startBtn.addEventListener('click', function () {
+    startParticipant();
+  });
+
+  if (researchBtn) researchBtn.addEventListener('click', function () {
+    researcher();
+  });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
+});
+</script>
+</body>
+</html>
